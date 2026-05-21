@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "Contact": {
+      "title": "Contact",
+      "description": "A business card contact.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who owns this contact." },
+        "name": { "type": "string", "description": "The person's full name." },
+        "company": { "type": "string", "description": "The name of the company." },
+        "department": { "type": "string", "description": "The department or division." },
+        "title": { "type": "string", "description": "The job title or position." },
+        "email": { "type": "string", "description": "The email address." },
+        "phone": { "type": "string", "description": "The phone number." },
+        "address": { "type": "string", "description": "The physical address." },
+        "website": { "type": "string", "description": "The website URL." },
+        "createdAt": { "type": "number", "description": "Creation timestamp in MS." }
+      },
+      "required": ["userId", "name", "createdAt"]
+    }
+  },
+  "firestore": {
+    "contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Contains all synthesized business card contacts owned by users."
+    }
+  }
+}

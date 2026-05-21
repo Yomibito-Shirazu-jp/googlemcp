@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Validation helpers
+    function isValidContact(data) {
+      return data.keys().hasAll(['userId', 'name', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.name is string && data.name.size() <= 200
+        && (data.get('company', '') is string && data.get('company', '').size() <= 200)
+        && (data.get('department', '') is string && data.get('department', '').size() <= 200)
+        && (data.get('title', '') is string && data.get('title', '').size() <= 200)
+        && (data.get('email', '') is string && data.get('email', '').size() <= 200)
+        && (data.get('phone', '') is string && data.get('phone', '').size() <= 200)
+        && (data.get('address', '') is string && data.get('address', '').size() <= 500)
+        && (data.get('website', '') is string && data.get('website', '').size() <= 500)
+        && data.createdAt is number;
+    }
+
+    match /contacts/{contactId} {
+      // Allow list and get if the requesting user is the owner
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      
+      // Allow creation if the ownerId matches caller
+      allow create: if isSignedIn() 
+                    && isValidId(contactId) 
+                    && isValidContact(incoming());
+                    
+      // Allow updates if the user is owner and no ownership change
+      allow update: if isSignedIn()
+                    && existing().userId == request.auth.uid
+                    && isValidContact(incoming())
+                    && incoming().userId == existing().userId
+                    && incoming().createdAt == existing().createdAt;
+                    
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}

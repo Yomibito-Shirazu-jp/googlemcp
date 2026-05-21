@@ -1,0 +1,6 @@
+{
+  "name": "名刺マネージャー (Meishi Manager)",
+  "description": "紙の名刺をデジタル化し、連絡先を簡単に管理・検索できるアプリケーション。",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
